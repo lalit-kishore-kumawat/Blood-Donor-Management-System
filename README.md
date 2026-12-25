@@ -13,7 +13,8 @@ A simple, good-looking **Blood Donor Management System** website. Find blood don
 - **Eligibility logic** — donors become eligible again 90 days after their last donation
 - **Register as a donor** — validated form; your card appears instantly in search (saved in `localStorage`)
 - **Request blood** — validated form with urgency levels; instantly shows how many compatible donors are available
-- **Contact modal** — tap a donor to call / email them
+- **Login / Sign up** — frontend-only auth (no backend, no Supabase): create an account or log in on `login.html`, session persists in `localStorage`, nav shows your name + Logout. Demo account: `demo@lifedrop.in` / `demo123`
+- **Contact modal** — tap a donor to call / email them (contact details are shown after login)
 - **How it works + eligibility checklist + FAQ**
 - **Fully responsive** — works on mobile, tablet and desktop
 
@@ -32,8 +33,10 @@ A simple, good-looking **Blood Donor Management System** website. Find blood don
 ```
 Blood-Donor-Management-System/
 ├── index.html   # Page structure — hero, availability, search, forms, FAQ
+├── login.html   # Login / Sign up page (frontend-only demo auth)
 ├── style.css    # All styling — layout, cards, forms, responsive design
 ├── app.js       # Donor data, search/filter, registration, requests
+├── auth.js      # Sign up / login / logout using localStorage (no backend)
 └── README.md
 ```
 
@@ -64,6 +67,8 @@ This is a static site, so it deploys anywhere:
 ## 📝 Notes
 
 - Sample donors are included so search works immediately. New registrations and requests are stored in your own browser (`localStorage`) — clearing browser data resets them.
+- **Login is a frontend-only demo** — accounts are stored in your browser's `localStorage` with a lightly hashed password. There is no server/database (no Supabase), so it is **not secure for production**; a real site needs proper backend authentication. Demo account: `demo@lifedrop.in` / `demo123`.
+- O− is the universal red-cell donor type; AB+ is the universal recipient.
 - Blood-group compatibility shown is a guide; hospitals always cross-match before transfusion.
 
 ## ❤️ Donate blood, save lives

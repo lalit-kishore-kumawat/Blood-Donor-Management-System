@@ -61,6 +61,7 @@ function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3400);
 }
+window.toast = toast; // used by auth.js (logout message)
 
 function cities() { return [...new Set(donors.map(d => d.city))].sort(); }
 
@@ -142,6 +143,20 @@ function renderDonors() {
 
 function showDonor(d) {
   const e = eligibility(d);
+  // Contact details are shown only to logged-in users (frontend demo auth).
+  const user = window.LifeDropAuth && window.LifeDropAuth.currentUser();
+  if (!user) {
+    $("modalBody").innerHTML = `
+      <div class="avatar">${esc(initials(d.name))}</div>
+      <h3 id="modalTitle">${esc(d.name)} • ${esc(d.group)}</h3>
+      <p>📍 ${esc(d.city)} • Age ${esc(d.age)}</p>
+      <p class="status ${e.cls}">${e.text}</p>
+      <p class="login-prompt">🔒 Please log in to see this donor's contact details.</p>
+      <a class="btn btn-primary" href="login.html?next=${encodeURIComponent("index.html#search")}">Login to contact donor</a>
+      <a class="btn btn-ghost" href="login.html#signup">Create free account</a>`;
+    $("modalBackdrop").hidden = false;
+    return;
+  }
   $("modalBody").innerHTML = `
     <div class="avatar">${esc(initials(d.name))}</div>
     <h3 id="modalTitle">${esc(d.name)} • ${esc(d.group)}</h3>
@@ -238,5 +253,13 @@ $("requestForm").addEventListener("submit", e => {
   renderStats();
   toast("🚨 Blood request sent successfully!");
 });
+
+// Pre-fill donor registration with the logged-in user's name/email
+(function prefillRegister() {
+  const user = window.LifeDropAuth && window.LifeDropAuth.currentUser();
+  if (!user) return;
+  const form = $("registerForm");
+  if (form) { form.name.value = user.name; form.email.value = user.email; }
+})();
 
 renderAll();
