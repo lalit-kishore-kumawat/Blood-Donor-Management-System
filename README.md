@@ -32,12 +32,25 @@ A simple, good-looking **Blood Donor Management System** website. Find blood don
 
 ```
 Blood-Donor-Management-System/
-├── index.html   # Page structure — hero, availability, search, forms, FAQ
-├── login.html   # Login / Sign up page (frontend-only demo auth)
-├── style.css    # All styling — layout, cards, forms, responsive design
-├── app.js       # Donor data, search/filter, registration, requests
-├── auth.js      # Sign up / login / logout using localStorage (no backend)
-└── README.md
+├── index.html        # Homepage structure
+├── login.html        # Login / Sign up page
+├── CODE_GUIDE.md     # File-by-file explanation (for faculty/viva)
+├── css/
+│   ├── base.css       # Colours (variables), reset, nav, buttons
+│   ├── home.css       # Hero, availability, donor cards, FAQ, footer
+│   ├── forms.css      # Register + request forms
+│   ├── modal.css      # Toast + donor contact popup
+│   ├── auth.css       # Login page styling
+│   └── responsive.css # Mobile/tablet media queries
+└── js/
+    ├── data.js     # Blood groups, compatibility, sample donors, storage
+    ├── utils.js    # Helpers: eligibility (90 days), toast, validation
+    ├── auth.js     # Sign up / login / logout (localStorage, no backend)
+    ├── donors.js   # Render stats/availability/donor cards, search/filter
+    ├── modal.js    # Donor contact popup (login-gated)
+    ├── forms.js    # Register + request form logic
+    ├── login.js    # Login page tabs/submit/demo button
+    └── main.js     # Wiring + first render (loaded last)
 ```
 
 ## 🚀 How to Run

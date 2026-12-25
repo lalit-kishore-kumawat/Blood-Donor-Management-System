@@ -1,0 +1,24 @@
+/* ============================================================
+   responsive.css — Mobile/tablet layout using media queries:
+   single-column hero/forms, hamburger menu under 900px.
+   Loaded last so it can override the desktop styles above.
+   ============================================================ */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:44px}
+  .hero-card{min-height:300px}
+  .forms-grid{grid-template-columns:1fr}
+  .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:#fff;flex-direction:column;padding:18px 5vw;border-bottom:1px solid var(--border)}
+  .nav-links.open{display:flex}
+  .hamburger{display:block}
+  .nav-actions .btn-ghost{display:none}
+  .auth-area .btn-ghost{display:inline-flex}
+  .auth-area .auth-signup{display:none}
+  .user-chip{display:none}
+  .footer-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .row{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+  .nav-actions .btn-primary{padding:9px 14px;font-size:.85rem}
+  .section{padding:48px 5vw}
+}
