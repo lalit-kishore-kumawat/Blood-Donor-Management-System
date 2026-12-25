@@ -1,6 +1,6 @@
 /* ============================================================
    auth.css — Login / Sign-up page: auth card, tabs,
-   password eye button, demo-account box, nav user chip.
+   password eye button, nav user chip.
    ============================================================ */
 /* Auth (login / signup) */
 .auth-area{display:inline-flex;gap:8px;align-items:center}
@@ -24,9 +24,6 @@
 .password-wrap{position:relative;display:block}
 .password-wrap input{padding-right:48px}
 .show-pass{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:1.05rem;padding:6px}
-.demo-box{margin-top:22px;background:var(--red-soft);border:1px dashed #fda4af;border-radius:14px;padding:16px;font-size:.9rem}
-.demo-box code{background:#fff;padding:2px 7px;border-radius:7px;font-weight:700;color:var(--red-dark)}
-.demo-box .btn{margin-top:12px}
 .auth-note{color:var(--muted);font-size:.8rem;margin-top:18px}
 .auth-back{margin-top:14px;font-weight:700}
 .auth-back a{color:var(--red)}

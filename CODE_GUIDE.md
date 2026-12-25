@@ -12,7 +12,7 @@ step — plain HTML, CSS and JavaScript, loaded with normal `<link>` and
 | File | What it does | Say this |
 |---|---|---|
 | `index.html` | Homepage structure: nav, hero search, availability, donor search, register/request forms, FAQ, footer, contact popup | "This is only the structure/content. Styling is in `css/`, behaviour is in `js/`." |
-| `login.html` | Login / Sign-up page structure with tabs and demo-account box | "Separate page for login; its logic is in `js/login.js` + `js/auth.js`." |
+| `login.html` | Login / Sign-up page structure with tabs (no demo account — users sign up) | "Separate page for login; its logic is in `js/login.js` + `js/auth.js`." |
 
 ### Styles (`css/` — loaded in this order)
 | File | What it does | Say this |
@@ -27,13 +27,13 @@ step — plain HTML, CSS and JavaScript, loaded with normal `<link>` and
 ### Logic (`js/` — loaded in this order on index.html)
 | File | What it does | Say this |
 |---|---|---|
-| `js/data.js` | 8 blood groups, compatibility table `CAN_DONATE_TO`, 16 sample donors, `store` (localStorage save/load) | "This is our demo database. O− maps to all groups — universal donor." |
+| `js/data.js` | 8 blood groups, `CAN_DONATE_TO` + `CAN_RECEIVE_FROM` + `isCompatible()`, 16 sample donors, `cleanDonor()` sanitiser, `store` (localStorage) | "Compatibility is one table + one safety function. Corrupted/wrong-group records are dropped on load." |
 | `js/utils.js` | Helpers: `$`, `esc`, `initials`, `eligibility`, `toast`, `validPhone` | "Small reusable helpers. Eligibility = 90 days after last donation." |
-| `js/auth.js` | Sign up / login / logout / session in localStorage, demo account, nav login state | "Frontend-only auth, no backend/Supabase. Demo: demo@lifedrop.in / demo123." |
-| `js/donors.js` | Render stats, availability cards, donor cards; search/filter logic | "`filteredDonors()` filters by name/group/city/available; `renderDonors()` builds the cards." |
+| `js/auth.js` | Sign up / login / logout / session in localStorage, nav login state. **No demo account** (old one is purged from storage) | "Every user creates their own account; a shared known login would expose donor contacts." |
+| `js/donors.js` | Render stats, availability, donor cards; search/filter with exact/compatible labelling | "Group filter = group patient needs; only `isCompatible()` donors appear, exact first." |
 | `js/modal.js` | Donor contact popup; phone/email only after login | "Contact details are gated — logged-out users get a login prompt." |
-| `js/forms.js` | Register-donor + request-blood validation and saving; compatible-donor count | "Validates age 18–65, 10-digit phone, duplicate phone; request counts compatible donors." |
-| `js/login.js` | login.html only: tabs, show/hide password, submit, demo button, redirect | "Connects the login page UI to `auth.js`." |
+| `js/forms.js` | Register + request validation (group whitelist, age, weight, dates, duplicates, report-confirmation checkbox); exact/compatible counts | "Wrong details are blocked at entry and flagged as self-declared after." |
+| `js/login.js` | login.html only: tabs, show/hide password, submit, safe redirect | "Connects the login page UI to `auth.js`." |
 | `js/main.js` | Wires filters/hero search/hamburger; first `renderAll()` on load | "Loaded last because it uses everything above; starts the homepage." |
 
 > Old `style.css`, `app.js`, `auth.js` in the root are now just pointer
@@ -71,9 +71,28 @@ again. `eligibility()` in `js/utils.js` computes days since `lastDonation`;
 under 90 → "Eligible in X days", otherwise available.
 
 **How does the request form find matching donors?**
-It filters donors whose group can donate to the patient's group
-(`CAN_DONATE_TO[donor.group].includes(patientGroup)`) and who are eligible,
-then counts same-city donors separately (`js/forms.js`).
+It filters donors with `isCompatible(donor.group, patientGroup)` who are
+eligible today, then splits exact group vs other compatible groups and
+counts same-city donors separately (`js/forms.js`). The "See matching
+donors" link sets the same group filter, so incompatible donors never appear.
+
+**What if someone enters the wrong blood group? (safety logic)**
+Several layers: (1) blood group is a dropdown of only the 8 real groups —
+free text is rejected in code (`GROUPS.includes(...)`); (2) registration
+requires ticking "my blood group is correct as per my blood report";
+(3) registered cards are labelled "Self-declared — not medically verified"
+and sample donors are labelled as example data (no "verified donor" claims);
+(4) search/request only ever show/count compatible donors, labelled exact
+vs compatible; (5) corrupted localStorage records with invalid groups are
+dropped on load (`cleanDonor`); (6) footer/forms/modal warn that the
+hospital must lab-test and cross-match before transfusion. A website can
+reduce wrong entries, but only a lab test can verify a blood group.
+
+**Why is there no demo account?**
+A shared account with a publicly known password would let anyone log in and
+see donor phone numbers, defeating the login gate. Every user signs up with
+their own email; the previously seeded demo account is deleted from
+localStorage by `js/auth.js` so it cannot be used again.
 
 **How is the site responsive?**
 CSS grid/flexbox with `auto-fit` columns, plus media queries in

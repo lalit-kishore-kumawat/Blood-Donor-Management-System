@@ -16,3 +16,8 @@
 .form-error{color:var(--red-dark);font-weight:700;font-size:.9rem;min-height:1.2em}
 .request-result{margin-top:18px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;font-weight:600}
 .request-result a{color:var(--red);font-weight:800;text-decoration:underline}
+/* Safety confirmation checkbox + notes in forms */
+.confirm-check{align-items:flex-start;background:#fffbeb;border:1px dashed #fcd34d;border-radius:12px;padding:12px;font-size:.9rem}
+.confirm-check input{margin-top:2px;flex-shrink:0}
+.form-card .safety-note{margin:0}
+.request-result .safety-note{margin-top:8px}

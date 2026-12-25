@@ -6,7 +6,7 @@
 // ============================================================
 function showDonor(d) {
   const e = eligibility(d);
-  // Contact details are shown only to logged-in users (frontend demo auth).
+  // Contact details are shown only to logged-in users.
   const user = window.LifeDropAuth && window.LifeDropAuth.currentUser();
   if (!user) {
     $("modalBody").innerHTML = `
@@ -20,13 +20,17 @@ function showDonor(d) {
     $("modalBackdrop").hidden = false;
     return;
   }
+  const trust = d.source === "sample"
+    ? "⚠️ Sample donor — example data, not a real person."
+    : "⚠️ Self-declared details — not medically verified. Confirm the donor's blood group from their blood report, and the hospital must cross-match before transfusion.";
   $("modalBody").innerHTML = `
     <div class="avatar">${esc(initials(d.name))}</div>
     <h3 id="modalTitle">${esc(d.name)} • ${esc(d.group)}</h3>
     <p>📍 ${esc(d.city)} • Age ${esc(d.age)}</p>
     <p class="status ${e.cls}">${e.text}</p>
     <p>Can donate to: ${CAN_DONATE_TO[d.group].join(", ")}</p>
-    <a class="btn btn-primary" href="tel:${esc(d.phone)}">📞 Call ${esc(d.phone)}</a>
+    <p class="safety-note">${trust}</p>
+    <a class="btn btn-primary" href="tel:+91${esc(normalizePhone(d.phone))}">📞 Call ${esc(d.phone)}</a>
     ${d.email ? `<a class="btn btn-ghost" href="mailto:${esc(d.email)}">✉️ ${esc(d.email)}</a>` : ""}`;
   $("modalBackdrop").hidden = false;
 }

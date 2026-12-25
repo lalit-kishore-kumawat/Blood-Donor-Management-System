@@ -1,18 +1,19 @@
 // ============================================================
 // auth.js — Login / Sign-up / Logout WITHOUT any backend.
 // Accounts + session are stored in localStorage.
-// Demo account: demo@lifedrop.in / demo123 (for faculty).
-// NOTE: frontend-only demo auth — not secure for production,
+// There is NO demo/shared account: every user signs up with
+// their own email, so donor contact details are never exposed
+// through a publicly known login.
+// NOTE: frontend-only auth — not secure for production,
 // a real site needs a server/database for authentication.
 // ============================================================
-// LifeDrop — frontend-only demo auth (localStorage, no backend / no Supabase)
-// NOTE: This is for a student project demo only. Accounts live in this
+// LifeDrop — frontend-only auth (localStorage, no backend / no Supabase)
+// NOTE: This is for a student project only. Accounts live in this
 // browser's localStorage and passwords are only lightly hashed, so this is
 // NOT secure authentication for a real production site.
 (function () {
   const USERS_KEY = "lifedrop_users";
   const SESSION_KEY = "lifedrop_session";
-  const DEMO = { name: "Demo User", email: "demo@lifedrop.in", password: "demo123" };
 
   // Simple non-cryptographic hash so plain passwords are not stored as-is.
   function hash(str) {
@@ -32,24 +33,24 @@
   const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
   function getUsers() {
-    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch { return []; }
+    try {
+      const v = JSON.parse(localStorage.getItem(USERS_KEY));
+      if (!Array.isArray(v)) return [];   // corrupted storage -> no users
+      // Drop malformed records and the old shared demo account, so it
+      // can never be used again even in browsers where it was seeded.
+      return v.filter(u => u && typeof u.email === "string" && typeof u.pass === "string"
+        && typeof u.name === "string" && u.email !== "demo@lifedrop.in");
+    } catch { return []; }
   }
   function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
 
-  // Seed the demo account once so teachers can log in instantly.
-  function ensureDemo() {
-    const users = getUsers();
-    if (!users.some(u => u.email === DEMO.email)) {
-      users.push({ name: DEMO.name, email: DEMO.email, pass: hash(DEMO.password) });
-      saveUsers(users);
-    }
-  }
 
   function currentUser() {
     const email = localStorage.getItem(SESSION_KEY);
     if (!email) return null;
     const u = getUsers().find(x => x.email === email);
-    return u ? { name: u.name, email: u.email } : null;
+    if (!u) { localStorage.removeItem(SESSION_KEY); return null; } // stale/demo session
+    return { name: u.name, email: u.email };
   }
 
   function signup(name, email, password) {
@@ -58,7 +59,6 @@
     if (name.length < 2) return { ok: false, error: "Please enter your full name." };
     if (!validEmail(email)) return { ok: false, error: "Enter a valid email address." };
     if (!password || password.length < 6) return { ok: false, error: "Password must be at least 6 characters." };
-    ensureDemo();
     const users = getUsers();
     if (users.some(u => u.email === email))
       return { ok: false, error: "An account with this email already exists. Please log in." };
@@ -72,7 +72,6 @@
     email = normEmail(email);
     if (!validEmail(email)) return { ok: false, error: "Enter a valid email address." };
     if (!password) return { ok: false, error: "Please enter your password." };
-    ensureDemo();
     const u = getUsers().find(x => x.email === email);
     if (!u) return { ok: false, error: "No account found with this email. Please sign up first." };
     if (u.pass !== hash(password)) return { ok: false, error: "Incorrect password. Please try again." };
@@ -106,6 +105,6 @@
     }
   }
 
-  window.LifeDropAuth = { signup, login, logout, currentUser, renderAuthNav, DEMO };
+  window.LifeDropAuth = { signup, login, logout, currentUser, renderAuthNav };
   document.addEventListener("DOMContentLoaded", renderAuthNav);
 })();

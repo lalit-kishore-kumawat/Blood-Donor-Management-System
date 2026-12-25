@@ -8,12 +8,12 @@ A simple, good-looking **Blood Donor Management System** website. Find blood don
 
 - **Hero search** — pick a blood group + city and jump straight to matching donors
 - **Live availability** — donor count for all 8 blood groups (O+, O−, A+, A−, B+, B−, AB+, AB−), click a group to filter
-- **Donor search & filters** — search by name, filter by blood group / city, "available only" toggle
+- **Donor search & filters** — select the blood group the patient needs: **exact matches and compatible donors are shown and labelled; incompatible groups are never shown**
 - **Donor cards** — blood group chip, city, age, availability status, and who they can donate to
 - **Eligibility logic** — donors become eligible again 90 days after their last donation
-- **Register as a donor** — validated form; your card appears instantly in search (saved in `localStorage`)
-- **Request blood** — validated form with urgency levels; instantly shows how many compatible donors are available
-- **Login / Sign up** — frontend-only auth (no backend, no Supabase): create an account or log in on `login.html`, session persists in `localStorage`, nav shows your name + Logout. Demo account: `demo@lifedrop.in` / `demo123`
+- **Register as a donor** — validated form (group from dropdown of the 8 real groups, age 18–65, weight ≥45 kg, phone/email, no future last-donation date, no duplicates) + mandatory "blood group correct as per my blood report" confirmation; card is marked **self-declared / not medically verified**
+- **Request blood** — validated form (units 1–20, needed-by not in past, phone, urgency); shows eligible exact + compatible donor counts and a cross-matching warning
+- **Login / Sign up** — frontend-only auth (no backend, no Supabase, **no demo/shared account** — every user creates their own account): session persists in `localStorage`, nav shows your name + Logout
 - **Contact modal** — tap a donor to call / email them (contact details are shown after login)
 - **How it works + eligibility checklist + FAQ**
 - **Fully responsive** — works on mobile, tablet and desktop
@@ -49,7 +49,7 @@ Blood-Donor-Management-System/
     ├── donors.js   # Render stats/availability/donor cards, search/filter
     ├── modal.js    # Donor contact popup (login-gated)
     ├── forms.js    # Register + request form logic
-    ├── login.js    # Login page tabs/submit/demo button
+    ├── login.js    # Login page tabs/submit/redirect
     └── main.js     # Wiring + first render (loaded last)
 ```
 
@@ -80,9 +80,9 @@ This is a static site, so it deploys anywhere:
 ## 📝 Notes
 
 - Sample donors are included so search works immediately. New registrations and requests are stored in your own browser (`localStorage`) — clearing browser data resets them.
-- **Login is a frontend-only demo** — accounts are stored in your browser's `localStorage` with a lightly hashed password. There is no server/database (no Supabase), so it is **not secure for production**; a real site needs proper backend authentication. Demo account: `demo@lifedrop.in` / `demo123`.
+- **Login is frontend-only** — accounts are stored in your browser's `localStorage` with a lightly hashed password. There is no server/database (no Supabase) and no demo account, so it is **not secure for production**; a real site needs proper backend authentication.
 - O− is the universal red-cell donor type; AB+ is the universal recipient.
-- Blood-group compatibility shown is a guide; hospitals always cross-match before transfusion.
+- **Safety:** donor details are self-declared (pre-loaded donors are sample/example data, not real people) and are labelled "not medically verified". This site only connects people — blood group must be confirmed by lab test and cross-matching at a hospital/blood bank before any transfusion. Never transfuse based only on website details.
 
 ## ❤️ Donate blood, save lives
 

@@ -2,12 +2,15 @@
 // login.js — Logic for login.html only:
 //   switches Login/Sign-up tabs, show/hide password eye button,
 //   submits to auth.js (LifeDropAuth.login / .signup),
-//   "Use demo account" button, redirect after success.
+//   redirect after success. (No demo account — users sign up.)
 // ============================================================
 (function () {
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const next = params.get("next") || "index.html";
+  // Only allow returning to our own pages (blocks open-redirect links
+  // like login.html?next=https://evil.example).
+  const rawNext = params.get("next") || "index.html";
+  const next = /^index\.html(#\w+)?$/.test(rawNext) ? rawNext : "index.html";
 
 
   // Already logged in? Go straight home.
@@ -67,13 +70,6 @@
     done(res.user, "Account created — welcome");
   });
 
-  $("demoBtn").addEventListener("click", () => {
-    showTab(false);
-    const form = $("loginForm");
-    form.email.value = window.LifeDropAuth.DEMO.email;
-    form.password.value = window.LifeDropAuth.DEMO.password;
-    form.requestSubmit();
-  });
 
   // Mobile nav
   $("hamburger").addEventListener("click", () => $("navLinks").classList.toggle("open"));

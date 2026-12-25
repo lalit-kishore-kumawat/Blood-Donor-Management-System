@@ -42,10 +42,10 @@
     <div class="hero-text">
       <span class="badge">❤️ Every drop saves a life</span>
       <h1>Find a blood donor<br><span class="grad">when every minute matters.</span></h1>
-      <p>Search verified donors by blood group and city, register as a donor in under a minute, or send an urgent blood request — simple, fast, free.</p>
+      <p>Search donors by the blood group needed and city — exact and compatible matches are clearly labelled. Register as a donor or send an urgent blood request — simple, fast, free.</p>
       <form class="hero-search" id="heroSearch">
         <select id="heroGroup" aria-label="Blood group">
-          <option value="">Any blood group</option>
+          <option value="">Blood group needed (any)</option>
           <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
           <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
         </select>
@@ -55,7 +55,7 @@
         <button class="btn btn-primary" type="submit">🔍 Search Donors</button>
       </form>
       <div class="hero-stats">
-        <div><strong id="statDonors">0</strong><span>Registered donors</span></div>
+        <div><strong id="statDonors">0</strong><span>Donors listed</span></div>
         <div><strong id="statCities">0</strong><span>Cities covered</span></div>
         <div><strong id="statRequests">0</strong><span>Requests sent</span></div>
         <div><strong>8</strong><span>Blood groups</span></div>
@@ -73,7 +73,7 @@
   <section class="section" id="availability">
     <div class="section-head">
       <h2>Blood group availability</h2>
-      <p>Live donor count for each blood group. Click a group to see its donors.</p>
+      <p>Eligible donor count for each blood group. Click a group to see donors who can safely donate to it (exact + compatible).</p>
     </div>
     <div class="group-grid" id="groupGrid"></div>
     <p class="note">* O− is the universal red-cell donor type. Compatibility shown in donor cards is a guide — hospitals always cross-match before transfusion.</p>
@@ -83,12 +83,12 @@
   <section class="section alt" id="search">
     <div class="section-head">
       <h2>Find donors</h2>
-      <p>Filter by blood group, city, or search by name. Only donors marked available are shown first.</p>
+      <p>Select the blood group the patient needs: exact matches and compatible donors are shown and labelled — incompatible groups are never shown. Donor details are self-declared (sample donors are example data), not medically verified.</p>
     </div>
     <div class="filters">
       <input type="search" id="filterName" placeholder="🔎 Search by name…">
       <select id="filterGroup">
-        <option value="">All blood groups</option>
+        <option value="">Blood group needed (all)</option>
         <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
         <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
       </select>
@@ -101,7 +101,7 @@
     <div class="empty" id="emptyState" hidden>
       <div class="empty-icon">🔍</div>
       <h3>No donors found</h3>
-      <p>Try a different blood group or city — or send a blood request and we will alert matching donors.</p>
+      <p>Try a different city, untick “Available only”, or send a blood request to record the need and see compatible-donor counts.</p>
       <a class="btn btn-primary" href="#request">Request Blood</a>
     </div>
   </section>
@@ -110,9 +110,9 @@
   <section class="section" id="how">
     <div class="section-head"><h2>How it works</h2><p>Three simple steps, for donors and for people who need blood.</p></div>
     <div class="steps">
-      <article class="step"><div class="step-num">1</div><h3>Register</h3><p>Donors sign up with blood group, city and contact details. It takes less than a minute.</p></article>
+      <article class="step"><div class="step-num">1</div><h3>Register</h3><p>Donors sign up with blood group (confirmed against their blood report), city and contact details.</p></article>
       <article class="step"><div class="step-num">2</div><h3>Search &amp; match</h3><p>Anyone needing blood searches by group and city and instantly sees available donors nearby.</p></article>
-      <article class="step"><div class="step-num">3</div><h3>Connect &amp; donate</h3><p>Contact the donor, meet at the hospital or blood bank, and save a life together.</p></article>
+      <article class="step"><div class="step-num">3</div><h3>Connect &amp; donate</h3><p>Contact the donor and meet at the hospital or blood bank, where blood group is lab-confirmed and cross-matched before donation.</p></article>
     </div>
     <div class="eligibility">
       <h3>✅ Who can donate?</h3>
@@ -132,7 +132,7 @@
 
       <div class="form-card" id="register">
         <h2>🩸 Register as a donor</h2>
-        <p class="form-sub">Join the donor list. Your card appears instantly in search.</p>
+        <p class="form-sub">Join the donor list. Please enter your blood group exactly as printed on your blood report.</p>
         <form id="registerForm" novalidate>
           <label>Full name *<input name="name" required placeholder="e.g. Aarav Sharma" autocomplete="name"></label>
           <div class="row">
@@ -149,9 +149,14 @@
             <label>City *<input name="city" required placeholder="e.g. Bengaluru" list="cityList"><datalist id="cityList"></datalist></label>
             <label>Phone *<input name="phone" required placeholder="10-digit mobile" inputmode="tel" autocomplete="tel"></label>
           </div>
-          <label>Email<input name="email" type="email" placeholder="you@example.com" autocomplete="email"></label>
+          <div class="row">
+            <label>Email<input name="email" type="email" placeholder="you@example.com" autocomplete="email"></label>
+            <label>Weight (kg)<input name="weight" type="number" min="45" max="300" placeholder="min 45"></label>
+          </div>
           <label>Last donation date<input name="lastDonation" type="date"></label>
           <label class="check"><input type="checkbox" name="available" checked> I am available to donate now</label>
+          <label class="check confirm-check"><input type="checkbox" name="confirmGroup" required> I confirm my blood group is correct as per my blood report. I understand wrong details can harm a patient.</label>
+          <p class="safety-note">⚠️ Your details are self-declared and shown as “not medically verified”. The hospital/blood bank must confirm your blood group by lab test before donation.</p>
           <p class="form-error" id="registerError" role="alert"></p>
           <button class="btn btn-primary btn-block" type="submit">Register as Donor</button>
         </form>
@@ -181,6 +186,7 @@
           <label>Urgency
             <select name="urgency"><option>Normal</option><option>Urgent</option><option>Critical — needed today</option></select>
           </label>
+          <p class="safety-note">⚠️ This site only connects people. Never transfuse based only on website details — the hospital must confirm blood group by lab test and cross-matching.</p>
           <p class="form-error" id="requestError" role="alert"></p>
           <button class="btn btn-danger btn-block" type="submit">Send Blood Request</button>
         </form>
@@ -198,7 +204,8 @@
       <details><summary>Is donating blood safe?</summary><p>Yes. Sterile, single-use equipment is used, and your body replaces the donated fluid within 24–48 hours. A mini health check is done before every donation.</p></details>
       <details><summary>Which blood group can donate to whom?</summary><p>O− can donate to everyone, and AB+ can receive from everyone. Each donor card shows who that donor can help. Hospitals still cross-match before any transfusion.</p></details>
       <details><summary>What should I do before donating?</summary><p>Sleep well, eat a light meal, drink water, and carry a photo ID. Avoid alcohol for 24 hours before donation.</p></details>
-      <details><summary>Is my data stored on a server?</summary><p>This is a frontend project demo — donor and request data is saved only in your own browser (localStorage). No data leaves your device.</p></details>
+      <details><summary>What if a donor entered the wrong blood group?</summary><p>That is exactly why registration asks donors to confirm their group against their blood report, why cards are marked “self-declared — not medically verified”, and why hospitals always lab-test and cross-match before transfusion. Never rely only on website details.</p></details>
+      <details><summary>Is my data stored on a server?</summary><p>This is a frontend project — donor and request data is saved only in your own browser (localStorage). No data leaves your device. The pre-loaded donors are sample/example data, not real people.</p></details>
     </div>
   </section>
 
@@ -213,6 +220,7 @@
     <div><h4>Explore</h4><a href="#search">Find Donors</a><a href="#availability">Availability</a><a href="#how">How It Works</a><a href="#faq">FAQ</a></div>
     <div><h4>Take action</h4><a href="#register">Become a Donor</a><a href="#request">Request Blood</a><a href="login.html">Login / Sign up</a></div>
   </div>
+  <p class="safety-note footer-safety">⚠️ Safety: LifeDrop only connects donors and patients. Donor blood groups are self-declared (pre-loaded donors are sample data) and are not medically verified. Blood group must be confirmed by lab test and cross-matching at a hospital/blood bank before any transfusion.</p>
   <p class="copyright">Built as a student project • Donate blood, save lives ❤️</p>
 </footer>
 
